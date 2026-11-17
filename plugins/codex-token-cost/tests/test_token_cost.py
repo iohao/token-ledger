@@ -112,10 +112,30 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(tc.normalize_model("openai/gpt-6.1-sol-2026-09-29"), "gpt-6.1-sol")
         self.assertEqual(tc.normalize_model("openrouter/openai/gpt-6.1"), "gpt-6.1-sol")
         self.assertEqual(tc.normalize_model("openai/gpt-6.1-terra-2026-10-27"), "gpt-6.1-terra")
+        self.assertEqual(tc.normalize_model("openai/gpt-6.2-sol-2026-11-18"), "gpt-6.2-sol")
+        self.assertEqual(tc.normalize_model("openrouter/openai/gpt-6.2-terra"), "gpt-6.2-terra")
         self.assertEqual(tc.normalize_model("openai/gpt-6-sol-2026-09-22"), "gpt-6-sol")
         self.assertEqual(tc.normalize_model("openrouter/openai/gpt-6-luna"), "gpt-6-luna")
         self.assertEqual(tc.normalize_model("gpt-5-codex"), "gpt-5.3-codex")
         self.assertEqual(tc.normalize_model("azure/gpt-5.4-mini"), "gpt-5.4-mini")
+
+    def test_gpt62_pricing(self) -> None:
+        for model, expected in (
+            ("gpt-6.2-astra", "11.48"),
+            ("gpt-6.2-sol", "2.87"),
+            ("gpt-6.2-terra", "1.435"),
+        ):
+            with self.subTest(model=model):
+                cost = tc.calculate_cost(
+                    usage(
+                        input_tokens=1_000_000,
+                        cached_input_tokens=200_000,
+                        cache_write_input_tokens=100_000,
+                        output_tokens=100_000,
+                    ),
+                    self.pricing_map[model],
+                )
+                self.assertEqual(cost, Decimal(expected))
 
     def test_plain_input_cost(self) -> None:
         cost = tc.calculate_cost(usage(input_tokens=1_000_000), self.luna)

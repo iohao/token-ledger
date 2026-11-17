@@ -41,6 +41,8 @@ describe("pricing service", () => {
     expect(normalizeModel("openai/gpt-6-astra-2026-09-01")).toBe("gpt-6-astra");
     expect(normalizeModel("openai/gpt-6.1-sol-2026-09-29")).toBe("gpt-6.1-sol");
     expect(normalizeModel("openai/gpt-6.1-terra-2026-10-27")).toBe("gpt-6.1-terra");
+    expect(normalizeModel("openai/gpt-6.2-sol-2026-11-18")).toBe("gpt-6.2-sol");
+    expect(normalizeModel("openrouter/openai/gpt-6.2-terra")).toBe("gpt-6.2-terra");
     expect(normalizeModel("openai/gpt-6-sol-2026-09-22")).toBe("gpt-6-sol");
     expect(normalizeModel("openrouter/openai/gpt-6-luna")).toBe("gpt-6-luna");
     expect(normalizeModel("gpt-5-codex")).toBe("gpt-5.3-codex");
@@ -89,6 +91,19 @@ describe("pricing service", () => {
     );
     // regular input: 800k * 0.1 = 0.08, cached: 200k * 0.01 = 0.002, output: 100k * 0.5 = 0.05. Total = 0.132
     expect(Math.abs(costLuna - 0.132)).toBeLessThan(0.000001);
+  });
+
+  it.each([
+    ["gpt-6.2-astra", [8, 40, 0.4, 10]],
+    ["gpt-6.2-sol", [2, 10, 0.1, 2.5]],
+    ["gpt-6.2-terra", [1, 5, 0.05, 1.25]]
+  ] as const)("includes %s in official pricing with all token rates", (model, prices) => {
+    expect(costFor(totals(1_000_000, 0, 0, 0), model)).toBe(prices[0]);
+    expect(costFor(totals(0, 0, 0, 1_000_000), model)).toBe(prices[1]);
+    expect(costFor(totals(1_000_000, 1_000_000, 0, 0), model)).toBe(prices[2]);
+    expect(costFor(totals(1_000_000, 0, 1_000_000, 0), model)).toBe(prices[3]);
+    expect(pricingProviders([], 0.14)[0].modelPrices.map((price) => price.model)).toContain(model);
+    expect(generatePluginPricingToml([])).toContain(`[models."${model}"]`);
   });
 
   it("provider pricing falls back to official for missing models", () => {

@@ -549,7 +549,10 @@ describe("resolveDraftProviderPrices and template comparison", () => {
 
 describe("reconcileVisibleModels with new official models (e.g. gpt-6-astra, gpt-6.1-sol, gpt-6.1-terra, gpt-6-sol, gpt-6-luna)", () => {
   const currentOfficialModels = [
+    "gpt-6.2-astra",
     "gpt-6-astra",
+    "gpt-6.2-sol",
+    "gpt-6.2-terra",
     "gpt-6.1-sol",
     "gpt-6.1-terra",
     "gpt-6-sol",
@@ -621,6 +624,18 @@ describe("reconcileVisibleModels with new official models (e.g. gpt-6-astra, gpt
     expect(result.knownModels).toContain("gpt-6.1-terra");
     expect(result.knownModels).toContain("gpt-6-sol");
     expect(result.knownModels).toContain("gpt-6-luna");
+  });
+
+  it("shows new gpt-6.2 models while preserving existing hidden models", () => {
+    const savedKnown = currentOfficialModels.filter((model) => !model.startsWith("gpt-6.2-"));
+    const savedVisible = savedKnown.filter((model) => model !== "gpt-6.1-terra");
+    const result = reconcileVisibleModels(savedVisible, savedKnown, currentOfficialModels);
+
+    expect(result.visibleModels.has("gpt-6.2-sol")).toBe(true);
+    expect(result.visibleModels.has("gpt-6.2-astra")).toBe(true);
+    expect(result.visibleModels.has("gpt-6.2-terra")).toBe(true);
+    expect(result.visibleModels.has("gpt-6.1-terra")).toBe(false);
+    expect(new Set(result.knownModels)).toEqual(new Set(currentOfficialModels));
   });
 
   it("respects user preference if gpt-6-astra was explicitly unchecked", () => {
