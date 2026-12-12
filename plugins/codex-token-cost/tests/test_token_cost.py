@@ -119,8 +119,9 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(tc.normalize_model("gpt-5-codex"), "gpt-5.3-codex")
         self.assertEqual(tc.normalize_model("azure/gpt-5.4-mini"), "gpt-5.4-mini")
 
-    def test_gpt62_pricing(self) -> None:
+    def test_gpt62_and_gpt63_pricing(self) -> None:
         for model, expected in (
+            ("gpt-6.3-astra", "11.48"),
             ("gpt-6.2-astra", "11.48"),
             ("gpt-6.2-sol", "2.87"),
             ("gpt-6.2-terra", "1.435"),

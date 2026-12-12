@@ -55,6 +55,7 @@ const DEMO_META: DashboardMetaDTO = {
       rechargeRatioUsdPerRmb: 0.14,
       multiplier: 1.0,
       modelPrices: [
+        { model: "gpt-6.3-astra", rates: pricingRates([8, 40, 0.4, 10]) },
         { model: "gpt-6.2-astra", rates: pricingRates([8, 40, 0.4, 10]) },
         { model: "gpt-6-astra", rates: pricingRates([8, 48, 0.8, 10]) },
         { model: "gpt-6.2-sol", rates: pricingRates([2, 10, 0.1, 2.5]) },

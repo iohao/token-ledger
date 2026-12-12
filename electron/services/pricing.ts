@@ -14,6 +14,7 @@ export const MIGRATED_RELAY_PROVIDER_ID = "migrated-relay";
 export const DEFAULT_OPENAI_USD_PER_RMB = 0.14;
 
 export const OFFICIAL_MODELS: readonly string[] = [
+  "gpt-6.3-astra",
   "gpt-6.2-astra",
   "gpt-6-astra",
   "gpt-6.2-sol",
@@ -96,6 +97,7 @@ export function pricingIdentity(model: string): string {
 
 export function officialPricingFor(model: string): ModelPricingRatesDTO | null {
   switch (pricingIdentity(model)) {
+    case "gpt-6.3-astra":
     case "gpt-6.2-astra":
       return rates(8.0, 40.0, 0.4, 10.0);
     case "gpt-6-astra":
